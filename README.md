@@ -8,7 +8,7 @@ This Joomla! plugin adds a task type to the core scheduler (System > Scheduled T
 Each run moves the articles of a source category that are older than a given number of days
 into a target category, for example from "News" to "News archive".
 
-**State: Development version 0.0.2**, not yet tested on a real site. Try it on a test site with a backup first.
+**State: Version 0.1.0**, first release, tested on a local Joomla 5.4 site. Try it on a test site with a backup first.
 
 ## Requirements
 

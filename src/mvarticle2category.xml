@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension version="5.0" method="upgrade" type="plugin" group="task">
   <name>plg_task_mvarticle2category</name>
-  <version>0.0.2.5</version>
+  <version>0.1.0</version>
   <description>PLG_TASK_MVARTICLE2CATEGORY_XML_DESCRIPTION</description>
   <author>Thomas Finnern</author>
   <creationDate>2026.12.25</creationDate>
@@ -18,4 +18,8 @@
     <filename>changelog.xml</filename>
     <filename>LICENSE</filename>
   </files>
+  <changelogurl>https://raw.githubusercontent.com/ThomasFinnern/plg_task_mvArticle2Category/refs/heads/main/src/changelog.xml</changelogurl>
+  <updateservers>
+    <server type="extension" name="Move Articles to Category Updates">https://raw.githubusercontent.com/ThomasFinnern/plg_task_mvArticle2Category/refs/heads/main/.update/mvArticle2Category_update.xml</server>
+  </updateservers>
 </extension>

@@ -25,6 +25,7 @@ plg_task_mvArticle2Category/      ← repo root
 ├─ CLAUDE.md, README.md
 ├─ .buildPHP/                     build batches + build.tsk
 ├─ .cleanPHP/                     code style, static analysis, file header tasks
+├─ .update/                       update server file (one entry per release, `downloadurl` = GitHub release zip)
 ├─ .packages/                     built zips (ignored by git)
 ├─ .claude/skills/                /build, /install, /jed_checker
 └─ src/                           ← contents of this folder = install ZIP
@@ -82,9 +83,10 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 - Write through Joomla tables/models, not raw `UPDATE`, so assets, aliases and events stay consistent.
   Only exception: `restoreModified()`.
 - Every new language string goes into **both** en-GB and de-DE.
-- Version format: four parts `MAJOR.MINOR.PATCH.BUILD` (current: `0.0.2.5`; the build tool drops a trailing `.0`). Bump `<version>` in the manifest
+- Version format: four parts `MAJOR.MINOR.PATCH.BUILD` (current: `0.1.0`; the build tool drops a trailing `.0`). Bump `<version>` in the manifest
   for each release; Joomla compares versions with `version_compare()`, so four parts are fine.
-- Every release gets an entry in `src/changelog.xml`.
+- Every release gets an entry in `src/changelog.xml` and in `.update/mvArticle2Category_update.xml`.
+  The `downloadurl` must name exactly the zip attached to the GitHub release `v<version>` (the name contains the build date).
 - Code style: 4-space indent for PHP/XML, LF line endings, `*.bat` CRLF (`.editorconfig`, `.gitattributes`).
 - Keep classes small: private helper methods, type declarations, short docblocks, one class per file.
   No external libraries without approval.
@@ -106,15 +108,14 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 - [x] `restoreModified()`, `max_skipped` / `checkSkipped()`, `limit` counts only moved articles, log messages in the language files
 - [x] Tested on `joomla5x` (2026-12-25, up to v0.0.2.5): "Run now", CLI without user, age (`publish_up`), `limit`, alias collision,
       ACL, `modified` / `modified_by` kept, both error reports, status filters (trashed articles stay)
-- [ ] Release build 0.1.0 (`build.bat -r`), `/jed_checker`
-- [ ] Push to GitHub
+- [x] Release build 0.1.0 (`build.bat -r`), installed on `joomla5x`
+- [x] Update server file and `<changelogurl>`, `/jed_checker 5` for 0.1.0 without errors or warnings
+- [x] Pushed to GitHub, tag and release `v0.1.0` with the zip
 
 ## Open tasks (next)
 
-1. Push `main` to GitHub; ask the user before pushing.
-   The GitHub repository exists (remote `origin`, still empty).
-   Ask the user whether the author mail `plg_task_mvarticle2category@tomfinnern.de` exists (derived from the sister project).
-2. Release 0.1.0: set the real date in `src/changelog.xml`, `build.bat -r`, then `/jed_checker`.
+1. Ask the user whether the author mail `plg_task_mvarticle2category@tomfinnern.de` exists (derived from the sister project).
+2. Do not rebuild 0.1.0: the zip name contains the build date and is used in the `downloadurl` of the update file.
 3. Not tested yet (test data on `joomla5x`: categories "MV Test Source" / "MV Test Target", articles "MV Test ...", task 4):
    - date fields `created` and `modified`, `limit` = 0
    - unpublished / archived articles with the status filters `published` and `not_trashed`
@@ -140,7 +141,5 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 - Hit-based rule (e.g. "older than N days and fewer than M hits").
 
 ### v2.0 — distribution
-- Update server (`<updateservers>` + `update.xml` on GitHub releases).
-- Manifest `<changelogurl>` for the existing `src/changelog.xml` (needs the GitHub repo URL).
 - Submit to the Joomla Extensions Directory (JED).
 - Automated checks: PHP lint + PHPCS (Joomla standard) in GitHub Actions; build ZIP on tag.
