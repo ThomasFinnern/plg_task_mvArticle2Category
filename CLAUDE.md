@@ -114,10 +114,14 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 - [x] Pushed to GitHub, tag and release `v0.1.0` with the zip
 - [x] Smart Search update after each moved article, tested on `joomla5x` (CLI): published, unpublished and restricted target category
 - [x] Release 0.1.1: pushed, tag and GitHub release `v0.1.1` with the zip
+- [x] Update process tested on `joomla5x`: 0.1.0 installed, 0.1.1 found and installed through the update server
+- [ ] Schedule test, submission to the JED
 
 ## Open tasks (next)
 
-1. Test the update process on `joomla5x`: install 0.1.0, let Joomla find and install 0.1.1.
+1. Schedule test on `joomla5x`: give task 4 a daily schedule and check the log after a few days (all runs so far were started by hand).
+   Change the alias of article "MV Test B10" first: if only this conflict is selected, the task reports an error.
+   Then submit to the JED (description, screenshots) and remove the test data (categories, articles "MV Test" / "MV Search", tasks 4 to 6).
 2. Do not rebuild published versions: the zip name contains the build date and is used in the `downloadurl` of the update file.
 3. Not tested yet (test data on `joomla5x`: categories "MV Test Source" / "MV Test Target", articles "MV Test ...", task 4):
    - date fields `created` and `modified`, `limit` = 0
