@@ -34,14 +34,19 @@ One task handles one pair of categories. Create several tasks for several pairs.
 | Date to compare | Start Publishing, Created Date, Modified Date | Start Publishing |
 | Article Status | All except trashed, Published only, All (including trashed) | All except trashed |
 | Max. articles per run | 0 = no limit | 100 |
+| Error from skipped articles | 0 = only if all selected articles were skipped | 10 |
 
 ## Attention
 
 * The oldest articles are moved first. If more articles match than the maximum per run, the rest follows in the next runs.
+  Skipped articles don't count for this maximum.
 * An article is skipped and logged if it can't be saved, for example because the target category already
-  contains an article with the same alias.
+  contains an article with the same alias. It is tried again in the next run.
+* The task reports an error if all selected articles were skipped, or at least the number set in
+  "Error from skipped articles". Articles moved in this run stay moved.
 * Permissions inherited from the category change with the move: the target category applies.
-* There is no undo.
+* Smart Search may show the old category of a moved article until its index is updated.
+* There is no undo. Test the task with a small maximum per run first.
 
 ## Run from the command line
 
@@ -64,4 +69,4 @@ Changes are listed in [src/changelog.xml](src/changelog.xml).
 
 GNU General Public License version 2 or later, see [src/LICENSE](src/LICENSE).
 
-(c) 2026 Thomas Finnern
+(c) 2026-2026 Thomas Finnern

@@ -74,6 +74,17 @@
 				step="1"
 				filter="integer"
 			/>
+
+			<field
+				name="max_skipped"
+				type="number"
+				label="PLG_TASK_MVARTICLE2CATEGORY_FIELD_MAX_SKIPPED_LABEL"
+				description="PLG_TASK_MVARTICLE2CATEGORY_FIELD_MAX_SKIPPED_DESC"
+				default="10"
+				min="0"
+				step="1"
+				filter="integer"
+			/>
 		</fieldset>
 	</fields>
 </form>

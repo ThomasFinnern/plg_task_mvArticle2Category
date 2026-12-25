@@ -11,19 +11,20 @@
 	<changelog>
 		<element>plg_task_mvarticle2category</element>
 		<type>plugin</type>
-		<version>0.0.2</version>
-		<date>2026-12-25</date>
-		<change>
-			<item>Copyright notes show the from-to years</item>
-		</change>
-	</changelog>
-	<changelog>
-		<element>plg_task_mvarticle2category</element>
-		<type>plugin</type>
-		<version>0.0.1.0</version>
+		<version>0.1.0</version>
 		<date>2026-12-25</date>
 		<addition>
 			<item>Scheduled task: moves articles older than a number of days from one category to another</item>
+			<item>Age is measured by the start of publishing, creation or modification date</item>
+			<item>Filter by article status and limit for the number of articles per run</item>
+			<item>Permissions (ACL) follow the target category, articles with an alias conflict are skipped and logged</item>
+			<item>Moved articles keep their original modification date and last editor</item>
+			<item>The task reports an error if all or too many articles were skipped (adjustable number)</item>
+			<item>Languages: English (en-GB) and German (de-DE)</item>
 		</addition>
+		<note>
+			<item>There is no undo: test the task with a small limit first</item>
+			<item>Smart Search may show the old category until its index is updated</item>
+		</note>
 	</changelog>
 </changelogs>

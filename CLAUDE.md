@@ -66,11 +66,13 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 ## How it works
 
 1. Selects `#__content.id` where `catid = source`, `<datefield> < now - days` (UTC, `Factory::getDate()->toSql()`),
-   status filter (`not_trashed` | `published` | `all`), ordered oldest first, limited to `limit` (0 = unlimited).
-2. For each article: loads the com_content `Article` table, sets `catid = target`, calls `store()`.
+   status filter (`not_trashed` | `published` | `all`), ordered oldest first.
+2. For each article, until `limit` articles are moved (0 = unlimited, skipped ones don't count): loads the com_content `Article` table, sets `catid = target`, calls `store()`.
    `store()` also re-parents the `#__assets` entry (ACL) and checks alias uniqueness in the target category.
+   Afterwards `restoreModified()` writes back the original `modified` / `modified_by`, which `store()` always overwrites.
 3. Cleans the `com_content` cache, writes a summary with `logTask()`.
-4. Returns `Status::OK`, or `Status::KNOCKOUT` on invalid config / when every move failed.
+4. Returns `Status::OK`, or `Status::KNOCKOUT` on invalid config or by `checkSkipped()`: all selected articles skipped,
+   or at least `max_skipped` (0 = off).
 
 ## Conventions
 
@@ -78,8 +80,9 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 - Always use query builder with `bind()` / `ParameterType`; never concatenate user input into SQL.
   Column names from parameters must be whitelisted (see `DATE_FIELDS`).
 - Write through Joomla tables/models, not raw `UPDATE`, so assets, aliases and events stay consistent.
+  Only exception: `restoreModified()`.
 - Every new language string goes into **both** en-GB and de-DE.
-- Version format: four parts `MAJOR.MINOR.PATCH.BUILD` (current: `0.0.2`; the build tool drops a trailing `.0`). Bump `<version>` in the manifest
+- Version format: four parts `MAJOR.MINOR.PATCH.BUILD` (current: `0.0.2.5`; the build tool drops a trailing `.0`). Bump `<version>` in the manifest
   for each release; Joomla compares versions with `version_compare()`, so four parts are fine.
 - Every release gets an entry in `src/changelog.xml`.
 - Code style: 4-space indent for PHP/XML, LF line endings, `*.bat` CRLF (`.editorconfig`, `.gitattributes`).
@@ -94,12 +97,16 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 
 ## Status
 
-- [x] v0.0.1.0 code skeleton written (not yet installed / tested on a real site)
+- [x] v0.0.1.0 code skeleton written
 - [x] Author data, namespace `Finnern`, build / clean tooling and skills taken over from `..\plg_remoteMarkdown`; `build.bat -d` works
 - [x] Git repository initialised (branch `main`), `README.md` written
 - [x] Repo folder renamed to `plg_task_mvArticle2Category`, paths in tooling and skills adapted, `build.bat -d` checked
 - [x] GitHub repository created (`origin`)
 - [x] Version 0.0.2 built (`build.bat -f`), first commit on `main`
+- [x] `restoreModified()`, `max_skipped` / `checkSkipped()`, `limit` counts only moved articles, log messages in the language files
+- [x] Tested on `joomla5x` (2026-12-25, up to v0.0.2.5): "Run now", CLI without user, age (`publish_up`), `limit`, alias collision,
+      ACL, `modified` / `modified_by` kept, both error reports, status filters (trashed articles stay)
+- [ ] Release build 0.1.0 (`build.bat -r`), `/jed_checker`
 - [ ] Push to GitHub
 
 ## Open tasks (next)
@@ -107,20 +114,18 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 1. Push `main` to GitHub; ask the user before pushing.
    The GitHub repository exists (remote `origin`, still empty).
    Ask the user whether the author mail `plg_task_mvarticle2category@tomfinnern.de` exists (derived from the sister project).
-2. Test on a Joomla 5 dev site:
-   - install, enable plugin, create task, "Run now" in the backend
-   - run via CLI `php cli/joomla.php scheduler:run --id=<id>` — verify `ArticleTable::store()` works without a logged-in user
-     (if not: set `modified_by` explicitly / use a configurable "acting user")
-   - alias collision in target category → article skipped and logged
-   - ACL: moved article inherits permissions of the target category (`#__assets.parent_id`)
-   - `limit` and status filter behave as expected
-3. Check that `store()` updating `modified` / `modified_by` is acceptable; otherwise preserve the original values.
+2. Release 0.1.0: set the real date in `src/changelog.xml`, `build.bat -r`, then `/jed_checker`.
+3. Not tested yet (test data on `joomla5x`: categories "MV Test Source" / "MV Test Target", articles "MV Test ...", task 4):
+   - date fields `created` and `modified`, `limit` = 0
+   - unpublished / archived articles with the status filters `published` and `not_trashed`
+4. Known gaps, decide later:
+   - `store()` does not trigger `onContentAfterSave`: Smart Search may show the old category until it is re-indexed
+   - checked out articles (being edited) are moved too
 
 ## Roadmap
 
 ### v1.1 — robustness
 - Include subcategories of the source (option `recursive`).
-- Option to keep the original `modified` date.
 - Dry-run mode: only log which articles would be moved.
 - Exclude featured articles (option).
 - Better log output: list moved article IDs / titles (truncated).

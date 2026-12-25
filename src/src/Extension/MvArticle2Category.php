@@ -14,6 +14,7 @@ namespace Finnern\Plugin\Task\MvArticle2Category\Extension;
 
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Component\Scheduler\Administrator\Event\ExecuteTaskEvent;
 use Joomla\Component\Scheduler\Administrator\Task\Status;
@@ -68,19 +69,20 @@ final class MvArticle2Category extends CMSPlugin implements SubscriberInterface
         $targetCatId = (int) ($params->target_catid ?? 0);
         $days        = max(1, (int) ($params->days ?? 365));
         $limit       = max(0, (int) ($params->limit ?? 100));
+        $maxSkipped  = max(0, (int) ($params->max_skipped ?? 10));
         $dateField   = \in_array($params->datefield ?? '', self::DATE_FIELDS, true)
             ? $params->datefield
             : 'publish_up';
         $stateMode   = (string) ($params->states ?? 'not_trashed');
 
         if ($sourceCatId <= 0 || $targetCatId <= 0) {
-            $this->logTask('Source or target category is not set.', 'error');
+            $this->logTask(Text::_('PLG_TASK_MVARTICLE2CATEGORY_LOG_CATEGORY_NOT_SET'), 'error');
 
             return Status::KNOCKOUT;
         }
 
         if ($sourceCatId === $targetCatId) {
-            $this->logTask('Source and target category are identical, nothing to do.', 'warning');
+            $this->logTask(Text::_('PLG_TASK_MVARTICLE2CATEGORY_LOG_CATEGORY_IDENTICAL'), 'warning');
 
             return Status::OK;
         }
@@ -113,11 +115,12 @@ final class MvArticle2Category extends CMSPlugin implements SubscriberInterface
                 break;
         }
 
-        $ids = $db->setQuery($query, 0, $limit)->loadColumn();
+        // Without the limit: skipped articles must not use it up, see the loop below.
+        $ids = $db->setQuery($query)->loadColumn();
 
         if (!$ids) {
-            $this->logTask(sprintf(
-                'No articles in category %d with %s older than %s (UTC).',
+            $this->logTask(Text::sprintf(
+                'PLG_TASK_MVARTICLE2CATEGORY_LOG_NO_ARTICLES',
                 $sourceCatId,
                 $dateField,
                 $threshold
@@ -125,6 +128,9 @@ final class MvArticle2Category extends CMSPlugin implements SubscriberInterface
 
             return Status::OK;
         }
+
+        // Not loaded on the command line, needed for readable error messages of the article table.
+        $this->getApplication()->getLanguage()->load('com_content', JPATH_ADMINISTRATOR);
 
         /** @var \Joomla\CMS\Table\Content $table */
         $table = $this->getApplication()
@@ -136,14 +142,22 @@ final class MvArticle2Category extends CMSPlugin implements SubscriberInterface
         $failed = 0;
 
         foreach ($ids as $id) {
+            // Only moved articles count for the limit.
+            if ($limit > 0 && $moved >= $limit) {
+                break;
+            }
+
             $table->reset();
             $table->id = null;
 
             if (!$table->load((int) $id)) {
                 $failed++;
-                $this->logTask(sprintf('Article %d could not be loaded.', $id), 'warning');
+                $this->logTask(Text::sprintf('PLG_TASK_MVARTICLE2CATEGORY_LOG_NOT_LOADED', $id), 'warning');
                 continue;
             }
+
+            $modified   = (string) $table->modified;
+            $modifiedBy = (int) $table->modified_by;
 
             $table->catid = $targetCatId;
 
@@ -151,24 +165,74 @@ final class MvArticle2Category extends CMSPlugin implements SubscriberInterface
             // It fails e.g. if the target category already has an article with the same alias.
             if (!$table->store()) {
                 $failed++;
-                $this->logTask(sprintf('Article %d not moved: %s', $id, $table->getError()), 'warning');
+                $this->logTask(Text::sprintf('PLG_TASK_MVARTICLE2CATEGORY_LOG_NOT_MOVED', $id, $table->getError()), 'warning');
                 continue;
             }
+
+            $this->restoreModified((int) $id, $modified, $modifiedBy);
 
             $moved++;
         }
 
         $this->cleanContentCache();
 
-        $this->logTask(sprintf(
-            'Moved %d article(s) from category %d to %d (%d failed).',
+        $this->logTask(Text::sprintf(
+            'PLG_TASK_MVARTICLE2CATEGORY_LOG_SUMMARY',
             $moved,
             $sourceCatId,
             $targetCatId,
             $failed
         ));
 
-        return $failed > 0 && $moved === 0 ? Status::KNOCKOUT : Status::OK;
+        return $this->checkSkipped($moved, $failed, $maxSkipped);
+    }
+
+    /**
+     * Reports an error if all or too many of the selected articles were skipped.
+     *
+     * @param   int  $maxSkipped  Report an error from this number of skipped articles, 0 = only if all were skipped
+     *
+     * @return  int  Exit status of the task
+     */
+    private function checkSkipped(int $moved, int $skipped, int $maxSkipped): int
+    {
+        if ($skipped > 0 && $moved === 0) {
+            $this->logTask(Text::sprintf('PLG_TASK_MVARTICLE2CATEGORY_LOG_ALL_SKIPPED', $skipped), 'error');
+
+            return Status::KNOCKOUT;
+        }
+
+        if ($maxSkipped > 0 && $skipped >= $maxSkipped) {
+            $this->logTask(
+                Text::sprintf('PLG_TASK_MVARTICLE2CATEGORY_LOG_TOO_MANY_SKIPPED', $skipped, $maxSkipped),
+                'error'
+            );
+
+            return Status::KNOCKOUT;
+        }
+
+        return Status::OK;
+    }
+
+    /**
+     * Writes back the original modification date and editor of a moved article.
+     *
+     * Direct update on purpose: Table::store() always sets both fields to the time and user of
+     * the task run (user 0 on the command line), although the content itself is unchanged.
+     */
+    private function restoreModified(int $id, string $modified, int $modifiedBy): void
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__content'))
+            ->set($db->quoteName('modified') . ' = :modified')
+            ->set($db->quoteName('modified_by') . ' = :modifiedby')
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':modified', $modified)
+            ->bind(':modifiedby', $modifiedBy, ParameterType::INTEGER)
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        $db->setQuery($query)->execute();
     }
 
     /**
@@ -182,7 +246,7 @@ final class MvArticle2Category extends CMSPlugin implements SubscriberInterface
                 ->createCacheController('callback', ['defaultgroup' => 'com_content'])
                 ->clean();
         } catch (\Throwable $e) {
-            $this->logTask('Cache could not be cleaned: ' . $e->getMessage(), 'warning');
+            $this->logTask(Text::sprintf('PLG_TASK_MVARTICLE2CATEGORY_LOG_CACHE_NOT_CLEANED', $e->getMessage()), 'warning');
         }
     }
 }
