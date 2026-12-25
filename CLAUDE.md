@@ -70,7 +70,8 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
    status filter (`not_trashed` | `published` | `all`), ordered oldest first.
 2. For each article, until `limit` articles are moved (0 = unlimited, skipped ones don't count): loads the com_content `Article` table, sets `catid = target`, calls `store()`.
    `store()` also re-parents the `#__assets` entry (ACL) and checks alias uniqueness in the target category.
-   Afterwards `restoreModified()` writes back the original `modified` / `modified_by`, which `store()` always overwrites.
+   Afterwards `restoreModified()` writes back the original `modified` / `modified_by`, which `store()` always overwrites,
+   and `updateSearchIndex()` triggers `onFinderBeforeSave` / `onFinderAfterSave` (only these, not `onContentAfterSave`).
 3. Cleans the `com_content` cache, writes a summary with `logTask()`.
 4. Returns `Status::OK`, or `Status::KNOCKOUT` on invalid config or by `checkSkipped()`: all selected articles skipped,
    or at least `max_skipped` (0 = off).
@@ -83,7 +84,7 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 - Write through Joomla tables/models, not raw `UPDATE`, so assets, aliases and events stay consistent.
   Only exception: `restoreModified()`.
 - Every new language string goes into **both** en-GB and de-DE.
-- Version format: four parts `MAJOR.MINOR.PATCH.BUILD` (current: `0.1.0`; the build tool drops a trailing `.0`). Bump `<version>` in the manifest
+- Version format: four parts `MAJOR.MINOR.PATCH.BUILD` (current: `0.1.1`; the build tool drops a trailing `.0`). Bump `<version>` in the manifest
   for each release; Joomla compares versions with `version_compare()`, so four parts are fine.
 - Every release gets an entry in `src/changelog.xml` and in `.update/mvArticle2Category_update.xml`.
   The `downloadurl` must name exactly the zip attached to the GitHub release `v<version>` (the name contains the build date).
@@ -111,16 +112,18 @@ Its `CLAUDE.local.md` is private: never copy or quote from it.
 - [x] Release build 0.1.0 (`build.bat -r`), installed on `joomla5x`
 - [x] Update server file and `<changelogurl>`, `/jed_checker 5` for 0.1.0 without errors or warnings
 - [x] Pushed to GitHub, tag and release `v0.1.0` with the zip
+- [x] Smart Search update after each moved article, tested on `joomla5x` (CLI): published, unpublished and restricted target category
+- [x] Release 0.1.1: pushed, tag and GitHub release `v0.1.1` with the zip
 
 ## Open tasks (next)
 
-1. Ask the user whether the author mail `plg_task_mvarticle2category@tomfinnern.de` exists (derived from the sister project).
-2. Do not rebuild 0.1.0: the zip name contains the build date and is used in the `downloadurl` of the update file.
+1. Test the update process on `joomla5x`: install 0.1.0, let Joomla find and install 0.1.1.
+2. Do not rebuild published versions: the zip name contains the build date and is used in the `downloadurl` of the update file.
 3. Not tested yet (test data on `joomla5x`: categories "MV Test Source" / "MV Test Target", articles "MV Test ...", task 4):
    - date fields `created` and `modified`, `limit` = 0
    - unpublished / archived articles with the status filters `published` and `not_trashed`
 4. Known gaps, decide later:
-   - `store()` does not trigger `onContentAfterSave`: Smart Search may show the old category until it is re-indexed
+   - Smart Search indexes the access level of the article only: articles in a category restricted by access level can still be found
    - checked out articles (being edited) are moved too
 
 ## Roadmap

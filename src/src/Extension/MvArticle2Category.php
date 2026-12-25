@@ -13,9 +13,13 @@ namespace Finnern\Plugin\Task\MvArticle2Category\Extension;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
+use Joomla\CMS\Event\Finder\AfterSaveEvent;
+use Joomla\CMS\Event\Finder\BeforeSaveEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Table\Table;
 use Joomla\Component\Scheduler\Administrator\Event\ExecuteTaskEvent;
 use Joomla\Component\Scheduler\Administrator\Task\Status;
 use Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait;
@@ -170,6 +174,7 @@ final class MvArticle2Category extends CMSPlugin implements SubscriberInterface
             }
 
             $this->restoreModified((int) $id, $modified, $modifiedBy);
+            $this->updateSearchIndex($table);
 
             $moved++;
         }
@@ -233,6 +238,33 @@ final class MvArticle2Category extends CMSPlugin implements SubscriberInterface
             ->bind(':id', $id, ParameterType::INTEGER);
 
         $db->setQuery($query)->execute();
+    }
+
+    /**
+     * Updates the Smart Search index entry of a moved article (category, link, visibility).
+     *
+     * Only the finder events are triggered, not onContentAfterSave: other plugins listen to that one too.
+     */
+    private function updateSearchIndex(Table $article): void
+    {
+        if (!PluginHelper::isEnabled('content', 'finder')) {
+            return;
+        }
+
+        $arguments = ['context' => 'com_content.article', 'subject' => $article, 'isNew' => false];
+
+        try {
+            $dispatcher = $this->getDispatcher();
+            PluginHelper::importPlugin('finder', null, true, $dispatcher);
+
+            $dispatcher->dispatch('onFinderBeforeSave', new BeforeSaveEvent('onFinderBeforeSave', $arguments));
+            $dispatcher->dispatch('onFinderAfterSave', new AfterSaveEvent('onFinderAfterSave', $arguments));
+        } catch (\Throwable $e) {
+            $this->logTask(
+                Text::sprintf('PLG_TASK_MVARTICLE2CATEGORY_LOG_INDEX_NOT_UPDATED', $article->id, $e->getMessage()),
+                'warning'
+            );
+        }
     }
 
     /**

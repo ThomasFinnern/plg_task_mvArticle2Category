@@ -11,6 +11,18 @@
 	<changelog>
 		<element>plg_task_mvarticle2category</element>
 		<type>plugin</type>
+		<version>0.1.1</version>
+		<date>2026-12-25</date>
+		<fix>
+			<item>Smart Search is updated for each moved article. Before, an article moved to an unpublished category could still be found</item>
+		</fix>
+		<note>
+			<item>Smart Search uses the access level of the article, not the one of the category</item>
+		</note>
+	</changelog>
+	<changelog>
+		<element>plg_task_mvarticle2category</element>
+		<type>plugin</type>
 		<version>0.1.0</version>
 		<date>2026-12-25</date>
 		<addition>

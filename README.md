@@ -8,7 +8,7 @@ This Joomla! plugin adds a task type to the core scheduler (System > Scheduled T
 Each run moves the articles of a source category that are older than a given number of days
 into a target category, for example from "News" to "News archive".
 
-**State: Version 0.1.0**, first release, tested on a local Joomla 5.4 site. Try it on a test site with a backup first.
+**State: Version 0.1.1**, tested on a local Joomla 5.4 site. Try it on a test site with a backup first.
 
 ## Requirements
 
@@ -45,7 +45,8 @@ One task handles one pair of categories. Create several tasks for several pairs.
 * The task reports an error if all selected articles were skipped, or at least the number set in
   "Error from skipped articles". Articles moved in this run stay moved.
 * Permissions inherited from the category change with the move: the target category applies.
-* Smart Search may show the old category of a moved article until its index is updated.
+* Smart Search is updated for each moved article. It uses the access level of the article, not the one of the category:
+  if the target category is restricted only by its access level, visitors may still find the article in the search.
 * There is no undo. Test the task with a small maximum per run first.
 
 ## Run from the command line
