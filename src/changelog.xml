@@ -1,0 +1,29 @@
+<changelogs>
+	<!--
+		security: Any security issues that have been fixed
+		fix: Any bugs that have been fixed
+		language: This is for language changes
+		addition: Any new features added
+		change: Any changes
+		remove: Any features removed
+		note: Any extra information to inform the user
+	-->
+	<changelog>
+		<element>plg_task_mvarticle2category</element>
+		<type>plugin</type>
+		<version>0.0.2</version>
+		<date>2026-12-25</date>
+		<change>
+			<item>Copyright notes show the from-to years</item>
+		</change>
+	</changelog>
+	<changelog>
+		<element>plg_task_mvarticle2category</element>
+		<type>plugin</type>
+		<version>0.0.1.0</version>
+		<date>2026-12-25</date>
+		<addition>
+			<item>Scheduled task: moves articles older than a number of days from one category to another</item>
+		</addition>
+	</changelog>
+</changelogs>

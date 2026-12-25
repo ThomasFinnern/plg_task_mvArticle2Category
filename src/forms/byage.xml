@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fields name="params">
+		<fieldset name="task_params">
+			<field
+				name="source_catid"
+				type="category"
+				extension="com_content"
+				label="PLG_TASK_MVARTICLE2CATEGORY_FIELD_SOURCE_LABEL"
+				description="PLG_TASK_MVARTICLE2CATEGORY_FIELD_SOURCE_DESC"
+				required="true"
+				filter="integer"
+			>
+				<option value="">JOPTION_SELECT_CATEGORY</option>
+			</field>
+
+			<field
+				name="target_catid"
+				type="category"
+				extension="com_content"
+				label="PLG_TASK_MVARTICLE2CATEGORY_FIELD_TARGET_LABEL"
+				description="PLG_TASK_MVARTICLE2CATEGORY_FIELD_TARGET_DESC"
+				required="true"
+				filter="integer"
+			>
+				<option value="">JOPTION_SELECT_CATEGORY</option>
+			</field>
+
+			<field
+				name="days"
+				type="number"
+				label="PLG_TASK_MVARTICLE2CATEGORY_FIELD_DAYS_LABEL"
+				description="PLG_TASK_MVARTICLE2CATEGORY_FIELD_DAYS_DESC"
+				default="365"
+				min="1"
+				step="1"
+				required="true"
+				filter="integer"
+			/>
+
+			<field
+				name="datefield"
+				type="list"
+				label="PLG_TASK_MVARTICLE2CATEGORY_FIELD_DATEFIELD_LABEL"
+				description="PLG_TASK_MVARTICLE2CATEGORY_FIELD_DATEFIELD_DESC"
+				default="publish_up"
+				validate="options"
+			>
+				<option value="publish_up">PLG_TASK_MVARTICLE2CATEGORY_DATEFIELD_PUBLISH_UP</option>
+				<option value="created">PLG_TASK_MVARTICLE2CATEGORY_DATEFIELD_CREATED</option>
+				<option value="modified">PLG_TASK_MVARTICLE2CATEGORY_DATEFIELD_MODIFIED</option>
+			</field>
+
+			<field
+				name="states"
+				type="list"
+				label="PLG_TASK_MVARTICLE2CATEGORY_FIELD_STATES_LABEL"
+				description="PLG_TASK_MVARTICLE2CATEGORY_FIELD_STATES_DESC"
+				default="not_trashed"
+				validate="options"
+			>
+				<option value="not_trashed">PLG_TASK_MVARTICLE2CATEGORY_STATES_NOT_TRASHED</option>
+				<option value="published">PLG_TASK_MVARTICLE2CATEGORY_STATES_PUBLISHED</option>
+				<option value="all">PLG_TASK_MVARTICLE2CATEGORY_STATES_ALL</option>
+			</field>
+
+			<field
+				name="limit"
+				type="number"
+				label="PLG_TASK_MVARTICLE2CATEGORY_FIELD_LIMIT_LABEL"
+				description="PLG_TASK_MVARTICLE2CATEGORY_FIELD_LIMIT_DESC"
+				default="100"
+				min="0"
+				step="1"
+				filter="integer"
+			/>
+		</fieldset>
+	</fields>
+</form>

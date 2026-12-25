@@ -1,0 +1,67 @@
+# Task Plugin: Move Articles to Category
+
+```plg_task_mvarticle2category```
+
+### Joomla scheduled task that moves old articles to another category.
+
+This Joomla! plugin adds a task type to the core scheduler (System > Scheduled Tasks).
+Each run moves the articles of a source category that are older than a given number of days
+into a target category, for example from "News" to "News archive".
+
+**State: Development version 0.0.2**, not yet tested on a real site. Try it on a test site with a backup first.
+
+## Requirements
+
+* Joomla 5.x
+* PHP 8.1 or later
+
+## Usage
+
+* Install the plugin (System > Install > Extensions)
+* Enable the plugin "Task - Move Articles to Category" (System > Manage > Plugins)
+* Create a task (System > Manage > Scheduled Tasks > New) of type "Move old articles to another category"
+* Set the source and target category, the age and the execution schedule
+
+One task handles one pair of categories. Create several tasks for several pairs.
+
+## Task settings
+
+| Setting | Values | Default |
+|---|---|---|
+| Source Category | Articles are taken from this category, subcategories are not included | – |
+| Target Category | Articles are moved into this category | – |
+| Older than (days) | 1 or more | 365 |
+| Date to compare | Start Publishing, Created Date, Modified Date | Start Publishing |
+| Article Status | All except trashed, Published only, All (including trashed) | All except trashed |
+| Max. articles per run | 0 = no limit | 100 |
+
+## Attention
+
+* The oldest articles are moved first. If more articles match than the maximum per run, the rest follows in the next runs.
+* An article is skipped and logged if it can't be saved, for example because the target category already
+  contains an article with the same alias.
+* Permissions inherited from the category change with the move: the target category applies.
+* There is no undo.
+
+## Run from the command line
+
+```
+php cli/joomla.php scheduler:list
+php cli/joomla.php scheduler:run --id=<task id>
+```
+
+## Development
+
+Only the content of `src/` goes into the installation package.
+
+* Build the zip (Windows, needs the sibling repository `buildExtension`): run `build.bat -d` in the folder `.buildPHP`.
+  The zip is written to `.packages/`.
+* Code style check: `.cleanPHP\_phpcs.bat <path of src>`
+
+Changes are listed in [src/changelog.xml](src/changelog.xml).
+
+## License
+
+GNU General Public License version 2 or later, see [src/LICENSE](src/LICENSE).
+
+(c) 2026 Thomas Finnern

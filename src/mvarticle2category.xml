@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension version="5.0" method="upgrade" type="plugin" group="task">
+  <name>plg_task_mvarticle2category</name>
+  <version>0.0.2</version>
+  <description>PLG_TASK_MVARTICLE2CATEGORY_XML_DESCRIPTION</description>
+  <author>Thomas Finnern</author>
+  <creationDate>2026.12.25</creationDate>
+  <copyright>(c) 2026-2026 Thomas Finnern</copyright>
+  <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+  <authorEmail>plg_task_mvarticle2category@tomfinnern.de</authorEmail>
+  <authorUrl>www.tomfinnern.de</authorUrl>
+  <namespace path="src">Finnern\Plugin\Task\MvArticle2Category</namespace>
+  <files>
+    <folder plugin="mvarticle2category">services</folder>
+    <folder>src</folder>
+    <folder>forms</folder>
+    <folder>language</folder>
+    <filename>changelog.xml</filename>
+    <filename>LICENSE</filename>
+  </files>
+</extension>

@@ -1,0 +1,8 @@
+task:buildExtension
+/type=module
+/srcRoot="../../plg_task_mvArticle2Category/src"
+   // /isNoRecursion=true
+/buildDir="../../plg_task_mvArticle2Category/.packages"
+/name=plg_task_mvarticle2category
+// /extension=plg_task_mvarticle2category
+/mani:isUpdateActCopyrightYear=true
